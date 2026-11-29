@@ -49,7 +49,7 @@ const finalCalculations = (() => {
     authority: section.querySelector('[data-capacity="authority"]'),
     dominance: section.querySelector('[data-capacity="dominance"]')
   };
-  const categoryOrder = ['leadership', 'authority', 'dominance'];
+  const categoryOrder = ['leadership', 'dominance', 'authority'];
   const modeLabels = {
     maxDamage: 'settings.maxDamage',
     doctorStrange: 'settings.doctorStrange',

@@ -5,7 +5,7 @@ const strangeMode = (() => {
   const SEARCH_STEP_DELAY_MS = 0;
   const RESULT_PREVIEW_DELAY_MS = 100;
   const DEBUG_STACKS = true;
-  const categoryOrder = ['leadership', 'authority', 'dominance'];
+  const categoryOrder = ['leadership', 'dominance', 'authority'];
 
   function unitReplacementValue(unit) {
     const revival = (unit && unit.revivalCost) || {};
@@ -389,7 +389,7 @@ const strangeMode = (() => {
 
   function distributeCounts(rows, budgets, focusIndex, focusCount) {
     const counts = new Array(rows.length).fill(0);
-    const categories = ['leadership', 'authority', 'dominance'];
+    const categories = ['leadership', 'dominance', 'authority'];
 
     categories.forEach((category) => {
       const categoryItems = rows
