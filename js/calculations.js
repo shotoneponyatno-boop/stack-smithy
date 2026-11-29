@@ -927,7 +927,9 @@ const finalCalculations = (() => {
 
     const rowOrder = new Map(visibleRows.map((row, index) => [row, index]));
     const fullRows = visibleRows.slice().sort((a, b) =>
-      b.totalHealth - a.totalHealth || rowOrder.get(a) - rowOrder.get(b));
+      categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category) ||
+      b.totalHealth - a.totalHealth ||
+      rowOrder.get(a) - rowOrder.get(b));
     const minimalRows = visibleRows.slice().sort(compareDisplay);
     const victoryMode = plan.settings && plan.settings.mode === 'doctorStrange';
     hasEnemyOrder = Boolean(victoryMode && plan.enemyOrder && plan.enemyOrder.length);
