@@ -313,18 +313,11 @@ const finalCalculations = (() => {
     return Number.isFinite(cost) && cost > 0 ? cost : 1;
   }
 
-  function hasUnitType(unit, type) {
-    if (!unit) return false;
-    if (unit.category === type) return true;
-    return Array.isArray(unit.tags) && unit.tags.includes(type);
-  }
+  const TIER_TYPE_ORDER = ['melee', 'ranged', 'mounted'];
 
-  function isMountedRow(row) {
-    return Boolean(row && hasUnitType(row.unit, 'mounted'));
-  }
-
-  function isRangedRow(row) {
-    return Boolean(row && hasUnitType(row.unit, 'ranged'));
+  function unitHealthPriority(row) {
+    if (!row || row.category !== 'leadership') return -1;
+    return TIER_TYPE_ORDER.indexOf(row.unit && row.unit.category);
   }
 
   function tierKey(row) {
@@ -615,39 +608,55 @@ const finalCalculations = (() => {
     return rows;
   }
 
-  function enforceMountedOrder(rows) {
-    const rangedByTier = new Map();
+  function enforceTierHealthOrder(rows) {
+    const groups = new Map();
 
     rows.forEach((row) => {
-      if (!isRangedRow(row) || row.count <= 0 || row.totalHealth <= 0) return;
+      if (row.count <= 0 || row.totalHealth <= 0) return;
+      const priority = unitHealthPriority(row);
+      if (priority < 0) return;
       const key = tierKey(row);
-      let group = rangedByTier.get(key);
+      let group = groups.get(key);
       if (!group) {
-        group = [];
-        rangedByTier.set(key, group);
+        group = [[], [], []];
+        groups.set(key, group);
       }
-      group.push(row);
+      group[priority].push(row);
     });
 
-    if (!rangedByTier.size) return rows;
-
-    rows.forEach((row) => {
-      if (!isMountedRow(row) || row.count <= 0 || row.totalHealth <= 0) return;
-      const group = rangedByTier.get(tierKey(row));
-      if (!group || !group.length) return;
-
-      let weakest = null;
-      group.forEach((ranged) => {
-        if (!weakest || ranged.totalHealth < weakest.totalHealth) weakest = ranged;
+    groups.forEach((priorityRows) => {
+      const present = [];
+      priorityRows.forEach((list, priority) => {
+        if (list.length) present.push({ priority, rows: list });
       });
+      if (present.length < 2) return;
 
-      if (!weakest || row.totalHealth < weakest.totalHealth - 1e-9) return;
+      const sink = present[0].rows.reduce((min, row) =>
+        row.totalHealth < min.totalHealth ? row : min, present[0].rows[0]);
 
-      const maxCount = countBelowHealth(weakest.totalHealth, row.healthPerUnit);
-      if (!Number.isFinite(maxCount) || maxCount >= row.count) return;
+      for (let index = 0; index < present.length - 1; index += 1) {
+        const higher = present[index].rows;
+        const lower = present[index + 1].rows;
+        const floor = higher.reduce((min, row) =>
+          Math.min(min, row.totalHealth), Infinity);
+        let freed = 0;
 
-      row.count = maxCount;
-      refreshRow(row);
+        lower.forEach((row) => {
+          const maxCount = countBelowHealth(floor, row.healthPerUnit);
+          if (!Number.isFinite(maxCount) || maxCount >= row.count) return;
+          freed += (row.count - maxCount) * row.cost;
+          row.count = maxCount;
+          refreshRow(row);
+        });
+
+        if (freed > 0) {
+          const add = Math.floor(freed / sink.cost);
+          if (add > 0) {
+            sink.count += add;
+            refreshRow(sink);
+          }
+        }
+      }
     });
 
     return rows;
@@ -714,7 +723,7 @@ const finalCalculations = (() => {
     });
     balanceHealth(rows, limits);
     adjustHealthGap(rows, limits);
-    enforceMountedOrder(rows);
+    enforceTierHealthOrder(rows);
     return rows;
   }
 
