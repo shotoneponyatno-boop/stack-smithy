@@ -320,10 +320,6 @@ const finalCalculations = (() => {
     return TIER_TYPE_ORDER.indexOf(row.unit && row.unit.category);
   }
 
-  function tierKey(row) {
-    return `${row.category}|${row.unit && row.unit.tier}`;
-  }
-
   function countBelowHealth(health, healthPerUnit) {
     const hp = Number(healthPerUnit);
     if (!(hp > 0) || !Number.isFinite(health)) return Infinity;
@@ -608,56 +604,59 @@ const finalCalculations = (() => {
     return rows;
   }
 
-  function enforceTierHealthOrder(rows) {
-    const groups = new Map();
+  function enforceLeadershipHealthOrder(rows) {
+    const buckets = new Map();
 
     rows.forEach((row) => {
       if (row.count <= 0 || row.totalHealth <= 0) return;
       const priority = unitHealthPriority(row);
       if (priority < 0) return;
-      const key = tierKey(row);
-      let group = groups.get(key);
-      if (!group) {
-        group = [[], [], []];
-        groups.set(key, group);
+      const tier = Number(row.unit && row.unit.tier);
+      if (!Number.isFinite(tier)) return;
+      const key = `${tier}|${priority}`;
+      let list = buckets.get(key);
+      if (!list) {
+        list = [];
+        buckets.set(key, list);
       }
-      group[priority].push(row);
+      list.push(row);
     });
 
-    groups.forEach((priorityRows) => {
-      const present = [];
-      priorityRows.forEach((list, priority) => {
-        if (list.length) present.push({ priority, rows: list });
+    const ordered = [];
+    buckets.forEach((list, key) => {
+      const [tier, priority] = key.split('|').map(Number);
+      ordered.push({ tier, priority, rows: list });
+    });
+    ordered.sort((a, b) => a.tier - b.tier || a.priority - b.priority);
+
+    if (ordered.length < 2) return rows;
+
+    const sink = ordered[0].rows.reduce((min, row) =>
+      row.totalHealth < min.totalHealth ? row : min, ordered[0].rows[0]);
+
+    for (let index = 0; index < ordered.length - 1; index += 1) {
+      const higher = ordered[index].rows;
+      const lower = ordered[index + 1].rows;
+      const floor = higher.reduce((min, row) =>
+        Math.min(min, row.totalHealth), Infinity);
+      let freed = 0;
+
+      lower.forEach((row) => {
+        const maxCount = countBelowHealth(floor, row.healthPerUnit);
+        if (!Number.isFinite(maxCount) || maxCount >= row.count) return;
+        freed += (row.count - maxCount) * row.cost;
+        row.count = maxCount;
+        refreshRow(row);
       });
-      if (present.length < 2) return;
 
-      const sink = present[0].rows.reduce((min, row) =>
-        row.totalHealth < min.totalHealth ? row : min, present[0].rows[0]);
-
-      for (let index = 0; index < present.length - 1; index += 1) {
-        const higher = present[index].rows;
-        const lower = present[index + 1].rows;
-        const floor = higher.reduce((min, row) =>
-          Math.min(min, row.totalHealth), Infinity);
-        let freed = 0;
-
-        lower.forEach((row) => {
-          const maxCount = countBelowHealth(floor, row.healthPerUnit);
-          if (!Number.isFinite(maxCount) || maxCount >= row.count) return;
-          freed += (row.count - maxCount) * row.cost;
-          row.count = maxCount;
-          refreshRow(row);
-        });
-
-        if (freed > 0) {
-          const add = Math.floor(freed / sink.cost);
-          if (add > 0) {
-            sink.count += add;
-            refreshRow(sink);
-          }
+      if (freed > 0) {
+        const add = Math.floor(freed / sink.cost);
+        if (add > 0) {
+          sink.count += add;
+          refreshRow(sink);
         }
       }
-    });
+    }
 
     return rows;
   }
@@ -723,7 +722,7 @@ const finalCalculations = (() => {
     });
     balanceHealth(rows, limits);
     adjustHealthGap(rows, limits);
-    enforceTierHealthOrder(rows);
+    enforceLeadershipHealthOrder(rows);
     return rows;
   }
 
