@@ -1,9 +1,7 @@
 const mercenaryPicker = (() => {
   'use strict';
 
-  const STORAGE_KEY = 'mercenarySelection';
-  const ALL_FILTER = 'all';
-
+  // ─── DOM-ссылки ─────────────────────────────────────────────────────
   const popover = document.getElementById('mercPopover');
   const backdrop = document.getElementById('popoverBackdrop');
   const addButton = document.getElementById('mercAddBtn');
@@ -13,78 +11,103 @@ const mercenaryPicker = (() => {
   const emptyTextEl = document.getElementById('mercEmptyText');
   const chipsEl = document.getElementById('mercChips');
 
+  // Обязательные элементы: без них модуль не инициализируется
   if (!popover || !addButton || !countEl || !emptyEl || !emptyTextEl || !chipsEl) {
     return null;
   }
 
+  // ─── Константы ──────────────────────────────────────────────────────
+  const STORAGE_KEY = 'mercenarySelection';
+  const ALL_FILTER = 'all';
+
+  // Карта римских цифр для суффикса в name (визуальная нумерация 1..7, затем I, II)
+  const DIGIT_MAP = {
+    1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V',
+    6: 'VI', 7: 'VII', 8: 'I', 9: 'II'
+  };
+
+  // Фильтры по типу войск
   const filters = [
     { id: ALL_FILTER, icon: 'apps', labelKey: 'merc.filterAll' },
     { id: 'guardsmen', icon: 'shield', labelKey: 'cat.guardsmen' },
-    {
-      id: 'specialist',
-      icon: 'dropper_eye',
-      labelKey: 'cat.specialists',
-      iconClass: 'merc-filter-icon-specialist'
-    },
+    { id: 'specialist', icon: 'dropper_eye', labelKey: 'cat.specialists', iconClass: 'merc-filter-icon-specialist' },
     { id: 'engineers', icon: 'settings', labelKey: 'cat.engineers' },
-    {
-      id: 'monster',
-      icon: 'japanese_curry',
-      labelKey: 'cat.monsters',
-      iconClass: 'merc-filter-icon-monsters'
-    }
+    { id: 'monster', icon: 'japanese_curry', labelKey: 'cat.monsters', iconClass: 'merc-filter-icon-monsters' }
   ];
 
-  const mercById = new Map(mercenariesData.map((merc) => [merc.id, merc]));
+  // Быстрый доступ к меркам по ID
+  const mercById = new Map();
+  for (let i = 0; i < mercenariesData.length; i++) {
+    mercById.set(mercenariesData[i].id, mercenariesData[i]);
+  }
+
+  // ─── Состояние ──────────────────────────────────────────────────────
   const selected = new Set();
   let activeFilter = ALL_FILTER;
   let searchQuery = '';
   let open = false;
 
-  function escapeHtml(value) {
+  // ─── Утилиты ────────────────────────────────────────────────────────
+
+  /** Короткий алиас для экранирования HTML. */
+  function esc(value) {
     return I18N.escapeHtml(value == null ? '' : value);
   }
 
-  function displayName(name) {
-    return String(name).replace(/\s+\d+$/, '');
-  }
-
-  function dictionaryFor(lang, fallbackLang) {
-    return (I18N.STRINGS && I18N.STRINGS[lang]) ||
-      (fallbackLang && I18N.STRINGS && I18N.STRINGS[I18N.DEFAULT_LANG]) ||
-      null;
-  }
-
-  function localizationKey(merc) {
-    return `merc.item.${String(merc.id).replace(/-\d+$/, '')}`;
-  }
-
-  function localizedName(merc) {
-    const key = localizationKey(merc);
-    const dict = dictionaryFor(I18N.lang, true);
-    return (dict && dict[key]) || displayName(merc.name);
-  }
-
+  /**
+   * Переводит число в римскую запись (для заголовков тиров).
+   * @param {number} value
+   * @returns {string}
+   */
   function toRoman(value) {
     let n = Number(value);
     if (!Number.isFinite(n) || n <= 0) return '';
     const map = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
     let out = '';
-    map.forEach(([amount, symbol]) => {
-      while (n >= amount) {
-        out += symbol;
-        n -= amount;
+    for (let i = 0; i < map.length; i++) {
+      while (n >= map[i][0]) {
+        out += map[i][1];
+        n -= map[i][0];
       }
-    });
+    }
     return out;
   }
 
-  function displayLabel(merc) {
-    const tier = toRoman(merc.tier);
-    const name = localizedName(merc);
-    return tier ? `${name} ${tier}` : name;
+  /**
+   * Переводит базовое имя мерка (без цифры) через I18N.
+   * Если перевода нет — возвращает базовое имя как есть.
+   * @param {string} base
+   * @returns {string}
+   */
+  function translateMercName(base) {
+    const key = 'merc.item.' + base.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const label = I18N.t(key);
+    return label === key ? base : label;
   }
 
+  /**
+   * Формирует отображаемое имя мерка: переводит базовое название,
+   * затем добавляет римский суффикс по DIGIT_MAP.
+   * Пример: "Wyvern 2" -> "Виверна II", "Ariel 9" -> "Ариэль II".
+   * @param {object} merc
+   * @returns {string}
+   */
+  function formatMercName(merc) {
+    const str = String(merc.name);
+    const match = str.match(/\s*(\d+)\s*$/);
+    if (!match) return translateMercName(str);
+    const base = str.slice(0, match.index).trim();
+    const translated = translateMercName(base);
+    const mapped = DIGIT_MAP[match[1]];
+    return translated + ' ' + (mapped !== undefined ? mapped : match[1]);
+  }
+
+  /**
+   * Нормализует строку для поиска (убирает диакритику, нижний регистр,
+   * не-буквенно-цифровые символы превращает в пробелы).
+   * @param {string} value
+   * @returns {string}
+   */
   function normalize(value) {
     return String(value == null ? '' : value)
       .normalize('NFD')
@@ -94,65 +117,106 @@ const mercenaryPicker = (() => {
       .trim();
   }
 
+  /**
+   * Строит поисковый «стог» для мерка: оригинальное имя, база без цифры,
+   * pillLabel и переводы базового имени на все языки.
+   * @param {object} merc
+   * @returns {string}
+   */
   function searchText(merc) {
-    const values = [merc.name, displayName(merc.name), merc.pillLabel];
-    const key = localizationKey(merc);
-
-    Object.keys(I18N.STRINGS || {}).forEach((lang) => {
-      const dict = I18N.STRINGS[lang];
+    const values = [merc.name, merc.pillLabel];
+    const base = String(merc.name).replace(/\s*\d+\s*$/, '');
+    if (base !== merc.name) values.push(base);
+    const key = 'merc.item.' + base.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const strings = I18N.STRINGS || {};
+    for (const lang in strings) {
+      const dict = strings[lang];
       if (dict && dict[key]) values.push(dict[key]);
-    });
-
+    }
     return normalize(values.filter(Boolean).join(' '));
   }
 
+  /**
+   * Проверяет, что мерк соответствует поисковым терминам.
+   * @param {object} merc
+   * @param {string[]} terms
+   * @returns {boolean}
+   */
   function matchesSearch(merc, terms) {
     if (!terms.length) return true;
     const haystack = searchText(merc);
-    return terms.every((term) => haystack.includes(term));
+    for (let i = 0; i < terms.length; i++) {
+      if (haystack.indexOf(terms[i]) === -1) return false;
+    }
+    return true;
   }
 
+  /**
+   * Проверяет, что мерк соответствует активному фильтру.
+   * @param {object} merc
+   * @returns {boolean}
+   */
   function matchesFilter(merc) {
-    return activeFilter === ALL_FILTER || merc.tags.includes(activeFilter);
+    return activeFilter === ALL_FILTER || merc.tags.indexOf(activeFilter) !== -1;
   }
 
+  /**
+   * Возвращает отфильтрованный список мерков по фильтру и поисковому запросу.
+   * @returns {object[]}
+   */
   function filteredMercs() {
     const terms = normalize(searchQuery).split(' ').filter(Boolean);
-    return mercenariesData.filter(
-      (merc) => matchesFilter(merc) && matchesSearch(merc, terms)
-    );
+    const result = [];
+    for (let i = 0; i < mercenariesData.length; i++) {
+      const merc = mercenariesData[i];
+      if (matchesFilter(merc) && matchesSearch(merc, terms)) result.push(merc);
+    }
+    return result;
   }
 
+  /**
+   * Группирует мерков по тиру и сортирует по локализованному имени внутри тира.
+   * @param {object[]} mercs
+   * @returns {{tier:number, mercs:object[]}[]}
+   */
   function groupByTier(mercs) {
     const groups = new Map();
-
-    mercs.forEach((merc) => {
+    for (let i = 0; i < mercs.length; i++) {
+      const merc = mercs[i];
       if (!groups.has(merc.tier)) groups.set(merc.tier, []);
       groups.get(merc.tier).push(merc);
-    });
-
-    return [...groups.keys()]
-      .sort((a, b) => a - b)
-      .map((tier) => ({
-        tier,
-        mercs: groups.get(tier).sort((a, b) =>
-          localizedName(a).localeCompare(localizedName(b), I18N.lang)
-        )
-      }));
+    }
+    const tiers = [];
+    for (const tier of groups.keys()) tiers.push(tier);
+    tiers.sort(function (a, b) { return a - b; });
+    const result = [];
+    for (let i = 0; i < tiers.length; i++) {
+      const tier = tiers[i];
+      const list = groups.get(tier);
+      list.sort(function (a, b) {
+        return formatMercName(a).localeCompare(formatMercName(b), I18N.lang);
+      });
+      result.push({ tier: tier, mercs: list });
+    }
+    return result;
   }
 
+  // ─── Работа с выбором ───────────────────────────────────────────────
+
+  /** Сохраняет выбранные ID в StorageManager и оповещает слушателей. */
   function saveSelection() {
-    const value = [...selected];
+    const arr = [];
+    for (const id of selected) arr.push(id);
     try {
-      if (window.StorageManager) StorageManager.save(STORAGE_KEY, value);
-      else localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
-    } catch (e) { }
+      if (window.StorageManager) StorageManager.save(STORAGE_KEY, arr);
+      else localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+    } catch (e) { /* игнорируем ошибки хранилища */ }
     document.dispatchEvent(new Event('armyselectionchange'));
   }
 
+  /** Загружает сохранённый выбор, отбрасывая неизвестные ID. */
   function loadSelection() {
     let value = null;
-
     try {
       if (window.StorageManager) value = StorageManager.load(STORAGE_KEY);
       else {
@@ -162,49 +226,64 @@ const mercenaryPicker = (() => {
     } catch (e) {
       value = null;
     }
-
     if (!Array.isArray(value)) return;
-
-    value.forEach((id) => {
-      if (mercById.has(id)) selected.add(id);
-    });
+    for (let i = 0; i < value.length; i++) {
+      if (mercById.has(value[i])) selected.add(value[i]);
+    }
   }
 
+  /** Обновляет текст счётчика выбранных мерков. */
   function updateCount() {
     countEl.textContent = I18N.t('merc.count', { n: selected.size });
   }
 
+  /** Перерисовывает список выбранных мерков (чипы). */
   function renderSelected() {
-    const mercs = [...selected]
-      .map((id) => mercById.get(id))
-      .filter(Boolean);
+    const mercs = [];
+    for (const id of selected) {
+      const merc = mercById.get(id);
+      if (merc) mercs.push(merc);
+    }
 
+    // Переключаем видимость пустого состояния и чипов
     emptyTextEl.hidden = mercs.length > 0;
     chipsEl.hidden = mercs.length === 0;
     emptyEl.classList.toggle('has-items', mercs.length > 0);
 
-    chipsEl.innerHTML = mercs.map((merc) => {
-      const name = displayLabel(merc);
-      return `
-        <li class="merc-chip" data-merc-id="${escapeHtml(merc.id)}">
-          <span class="merc-chip-name">${escapeHtml(name)}</span>
-          <button type="button" class="merc-chip-delete"
-                  data-merc-remove="${escapeHtml(merc.id)}"
-                  title="${escapeHtml(I18N.t('merc.removeAria', { name }))}"
-                  aria-label="${escapeHtml(I18N.t('merc.removeAria', { name }))}">
-            <span class="material-symbols-outlined">delete</span>
-          </button>
-        </li>
-      `;
-    }).join('');
+    // Строим HTML чипов
+    let html = '';
+    for (let i = 0; i < mercs.length; i++) {
+      const merc = mercs[i];
+      const name = formatMercName(merc);
+      const removeLabel = I18N.t('merc.removeAria', { name: name });
+      html +=
+        '<li class="merc-chip" data-merc-id="' + esc(merc.id) + '">' +
+          '<span class="merc-chip-name">' + esc(name) + '</span>' +
+          '<button type="button" class="merc-chip-delete"' +
+            ' data-merc-remove="' + esc(merc.id) + '"' +
+            ' title="' + esc(removeLabel) + '"' +
+            ' aria-label="' + esc(removeLabel) + '">' +
+            '<span class="material-symbols-outlined">delete</span>' +
+          '</button>' +
+        '</li>';
+    }
+    chipsEl.innerHTML = html;
 
-    chipsEl.querySelectorAll('[data-merc-remove]').forEach((button) => {
-      button.addEventListener('click', () => removeMercenary(button.dataset.mercRemove));
-    });
+    // Навешиваем обработчики удаления
+    const removeButtons = chipsEl.querySelectorAll('[data-merc-remove]');
+    for (let i = 0; i < removeButtons.length; i++) {
+      removeButtons[i].addEventListener('click', function () {
+        removeMercenary(removeButtons[i].dataset.mercRemove);
+      });
+    }
 
     updateCount();
   }
 
+  /**
+   * Добавляет мерка в выбор.
+   * @param {string} id
+   */
   function addMercenary(id) {
     if (!mercById.has(id) || selected.has(id)) return;
     selected.add(id);
@@ -213,6 +292,10 @@ const mercenaryPicker = (() => {
     if (open) renderResults();
   }
 
+  /**
+   * Удаляет мерка из выбора.
+   * @param {string} id
+   */
   function removeMercenary(id) {
     if (!selected.delete(id)) return;
     saveSelection();
@@ -220,6 +303,7 @@ const mercenaryPicker = (() => {
     if (open) renderResults();
   }
 
+  /** Очищает весь выбор мерков. */
   function resetMercenaries() {
     if (!selected.size) return;
     selected.clear();
@@ -228,123 +312,143 @@ const mercenaryPicker = (() => {
     if (open) renderResults();
   }
 
+  // ─── Рендер поповера ────────────────────────────────────────────────
+
+  /**
+   * Строит HTML одной кнопки-фильтра.
+   * @param {object} filter
+   * @returns {string}
+   */
   function filterButtonHtml(filter) {
     const active = filter.id === activeFilter;
     const label = I18N.t(filter.labelKey);
     const title = I18N.t('merc.filterAria', { cls: label });
-    const iconClass = filter.iconClass ? ` ${filter.iconClass}` : '';
-
-    return `
-      <button type="button" class="merc-filter${active ? ' is-active' : ''}"
-              data-merc-filter="${filter.id}" aria-pressed="${active}"
-              title="${escapeHtml(title)}">
-        <span class="merc-filter-icon material-symbols-outlined${iconClass}">${filter.icon}</span>
-        <span class="merc-filter-label">${escapeHtml(label)}</span>
-      </button>
-    `;
+    const iconClass = filter.iconClass ? ' ' + filter.iconClass : '';
+    return '<button type="button" class="merc-filter' + (active ? ' is-active' : '') + '"' +
+      ' data-merc-filter="' + filter.id + '" aria-pressed="' + active + '"' +
+      ' title="' + esc(title) + '">' +
+        '<span class="merc-filter-icon material-symbols-outlined' + iconClass + '">' + filter.icon + '</span>' +
+        '<span class="merc-filter-label">' + esc(label) + '</span>' +
+      '</button>';
   }
 
+  /**
+   * Строит HTML содержимого поповера: шапка, поиск, фильтры, контейнер результатов.
+   * @returns {string}
+   */
   function buildPopover() {
     const searchLabel = I18N.t('merc.search');
     const clearLabel = I18N.t('merc.searchClear');
     const resetLabel = I18N.t('merc.resetTip');
     const closeLabel = I18N.t('pop.closeAria');
 
-    return `
-      <div class="merc-popover-head">
-        <div class="merc-popover-title">
-          <span class="merc-popover-title-icon material-symbols-outlined">skull</span>
-          <h3>${escapeHtml(I18N.t('merc.popTitle'))}</h3>
-        </div>
-        <div class="merc-popover-actions">
-          <button type="button" class="popover-reset merc-reset" title="${escapeHtml(resetLabel)}"
-                  aria-label="${escapeHtml(resetLabel)}">
-            <span class="material-symbols-outlined">refresh</span>
-          </button>
-          <button type="button" class="popover-close merc-close" title="${escapeHtml(closeLabel)}"
-                  aria-label="${escapeHtml(closeLabel)}">&#215;</button>
-        </div>
-      </div>
+    let filterButtons = '';
+    for (let i = 0; i < filters.length; i++) filterButtons += filterButtonHtml(filters[i]);
 
-      <div class="merc-search-wrap">
-        <span class="merc-search-icon material-symbols-outlined">search</span>
-        <input type="text" class="merc-search-input" id="mercSearchInput"
-               role="searchbox" autocomplete="off" spellcheck="false"
-               placeholder="${escapeHtml(searchLabel)}" aria-label="${escapeHtml(searchLabel)}"
-               value="${escapeHtml(searchQuery)}">
-        <button type="button" class="merc-search-clear" id="mercSearchClear"
-                title="${escapeHtml(clearLabel)}" aria-label="${escapeHtml(clearLabel)}"
-                ${searchQuery ? '' : 'hidden'}>
-          <span class="material-symbols-outlined">close</span>
-        </button>
-      </div>
-
-      <div class="merc-filters" role="group">
-        ${filters.map(filterButtonHtml).join('')}
-      </div>
-
-      <div class="merc-results" id="mercResults"></div>
-    `;
+    return '' +
+      '<div class="merc-popover-head">' +
+        '<div class="merc-popover-title">' +
+          '<span class="merc-popover-title-icon material-symbols-outlined">skull</span>' +
+          '<h3>' + esc(I18N.t('merc.popTitle')) + '</h3>' +
+        '</div>' +
+        '<div class="merc-popover-actions">' +
+          '<button type="button" class="popover-reset merc-reset"' +
+            ' title="' + esc(resetLabel) + '" aria-label="' + esc(resetLabel) + '">' +
+            '<span class="material-symbols-outlined">refresh</span>' +
+          '</button>' +
+          '<button type="button" class="popover-close merc-close"' +
+            ' title="' + esc(closeLabel) + '" aria-label="' + esc(closeLabel) + '">&#215;</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="merc-search-wrap">' +
+        '<span class="merc-search-icon material-symbols-outlined">search</span>' +
+        '<input type="text" class="merc-search-input" id="mercSearchInput"' +
+          ' role="searchbox" autocomplete="off" spellcheck="false"' +
+          ' placeholder="' + esc(searchLabel) + '" aria-label="' + esc(searchLabel) + '"' +
+          ' value="' + esc(searchQuery) + '">' +
+        '<button type="button" class="merc-search-clear" id="mercSearchClear"' +
+          ' title="' + esc(clearLabel) + '" aria-label="' + esc(clearLabel) + '"' +
+          (searchQuery ? '' : ' hidden') + '>' +
+          '<span class="material-symbols-outlined">close</span>' +
+        '</button>' +
+      '</div>' +
+      '<div class="merc-filters" role="group">' + filterButtons + '</div>' +
+      '<div class="merc-results" id="mercResults"></div>';
   }
 
+  /** Перерисовывает список результатов в поповере. */
   function renderResults() {
     const resultsEl = popover.querySelector('#mercResults');
     if (!resultsEl) return;
 
     const mercs = filteredMercs();
 
+    // Пустой результат
     if (!mercs.length) {
-      resultsEl.innerHTML = `<p class="merc-not-found">${escapeHtml(I18N.t('merc.notFound'))}</p>`;
+      resultsEl.innerHTML = '<p class="merc-not-found">' + esc(I18N.t('merc.notFound')) + '</p>';
       return;
     }
 
-    resultsEl.innerHTML = groupByTier(mercs).map((group) => {
-      const items = group.mercs.map((merc) => {
+    // Группируем по тирам и рендерим
+    const groups = groupByTier(mercs);
+    let html = '';
+    for (let i = 0; i < groups.length; i++) {
+      const group = groups[i];
+      let itemsHtml = '';
+      for (let j = 0; j < group.mercs.length; j++) {
+        const merc = group.mercs[j];
         const isSelected = selected.has(merc.id);
-        const name = displayLabel(merc);
-        return `
-          <button type="button" class="merc-item${isSelected ? ' is-selected' : ''}"
-                  data-merc-id="${escapeHtml(merc.id)}" aria-pressed="${isSelected}">
-            <span class="merc-item-name">${escapeHtml(name)}</span>
-            <span class="merc-item-state material-symbols-outlined">${isSelected ? 'check' : 'add'}</span>
-          </button>
-        `;
-      }).join('');
+        const name = formatMercName(merc);
+        itemsHtml +=
+          '<button type="button" class="merc-item' + (isSelected ? ' is-selected' : '') + '"' +
+            ' data-merc-id="' + esc(merc.id) + '" aria-pressed="' + isSelected + '">' +
+            '<span class="merc-item-name">' + esc(name) + '</span>' +
+            '<span class="merc-item-state material-symbols-outlined">' + (isSelected ? 'check' : 'add') + '</span>' +
+          '</button>';
+      }
+      html +=
+        '<section class="merc-tier-block" data-tier="' + group.tier + '">' +
+          '<h4 class="merc-tier-label">' + esc(I18N.t('merc.tier', { n: toRoman(group.tier) })) + '</h4>' +
+          '<div class="merc-tier-items">' + itemsHtml + '</div>' +
+        '</section>';
+    }
+    resultsEl.innerHTML = html;
 
-      return `
-        <section class="merc-tier-block" data-tier="${group.tier}">
-          <h4 class="merc-tier-label">${escapeHtml(I18N.t('merc.tier', { n: toRoman(group.tier) }))}</h4>
-          <div class="merc-tier-items">${items}</div>
-        </section>
-      `;
-    }).join('');
-
-    resultsEl.querySelectorAll('[data-merc-id]').forEach((button) => {
-      button.addEventListener('click', () => addMercenary(button.dataset.mercId));
-    });
+    // Обработчики клика по меркам
+    const itemButtons = resultsEl.querySelectorAll('[data-merc-id]');
+    for (let i = 0; i < itemButtons.length; i++) {
+      itemButtons[i].addEventListener('click', function () {
+        addMercenary(itemButtons[i].dataset.mercId);
+      });
+    }
   }
 
+  /** Синхронизирует состояние кнопок-фильтров с activeFilter. */
   function syncFilterButtons() {
-    popover.querySelectorAll('[data-merc-filter]').forEach((button) => {
-      const active = button.dataset.mercFilter === activeFilter;
-      button.classList.toggle('is-active', active);
-      button.setAttribute('aria-pressed', String(active));
-    });
+    const buttons = popover.querySelectorAll('[data-merc-filter]');
+    for (let i = 0; i < buttons.length; i++) {
+      const active = buttons[i].dataset.mercFilter === activeFilter;
+      buttons[i].classList.toggle('is-active', active);
+      buttons[i].setAttribute('aria-pressed', String(active));
+    }
   }
 
+  /** Навешивает обработчики на свежеотрисованный поповер. */
   function wirePopover() {
     const input = popover.querySelector('#mercSearchInput');
     const clearButton = popover.querySelector('#mercSearchClear');
     const closeButton = popover.querySelector('.merc-close');
     const resetButton = popover.querySelector('.merc-reset');
 
-    input.addEventListener('input', () => {
+    // Поиск
+    input.addEventListener('input', function () {
       searchQuery = input.value;
       clearButton.hidden = !searchQuery;
       renderResults();
     });
 
-    clearButton.addEventListener('click', () => {
+    // Очистка поиска
+    clearButton.addEventListener('click', function () {
       searchQuery = '';
       input.value = '';
       clearButton.hidden = true;
@@ -352,13 +456,15 @@ const mercenaryPicker = (() => {
       input.focus();
     });
 
-    popover.querySelectorAll('[data-merc-filter]').forEach((button) => {
-      button.addEventListener('click', () => {
-        activeFilter = button.dataset.mercFilter;
+    // Фильтры
+    const filterButtons = popover.querySelectorAll('[data-merc-filter]');
+    for (let i = 0; i < filterButtons.length; i++) {
+      filterButtons[i].addEventListener('click', function () {
+        activeFilter = filterButtons[i].dataset.mercFilter;
         syncFilterButtons();
         renderResults();
       });
-    });
+    }
 
     closeButton.addEventListener('click', closePopover);
     resetButton.addEventListener('click', resetMercenaries);
@@ -366,6 +472,7 @@ const mercenaryPicker = (() => {
     renderResults();
   }
 
+  /** Позиционирует поповер относительно кнопки добавления. */
   function positionPopover() {
     const rect = addButton.getBoundingClientRect();
     const pad = 12;
@@ -387,10 +494,11 @@ const mercenaryPicker = (() => {
       top = Math.max(pad, window.innerHeight - popHeight - pad);
     }
 
-    popover.style.left = `${Math.round(left)}px`;
-    popover.style.top = `${Math.round(top)}px`;
+    popover.style.left = Math.round(left) + 'px';
+    popover.style.top = Math.round(top) + 'px';
   }
 
+  /** Открывает поповер и перерисовывает содержимое. */
   function openPopover() {
     searchQuery = '';
     activeFilter = ALL_FILTER;
@@ -408,6 +516,7 @@ const mercenaryPicker = (() => {
     positionPopover();
   }
 
+  /** Закрывает поповер и сбрасывает флаг open. */
   function closePopover() {
     open = false;
     popover.classList.remove('is-open');
@@ -419,33 +528,31 @@ const mercenaryPicker = (() => {
     addButton.setAttribute('aria-expanded', 'false');
   }
 
-  addButton.addEventListener('click', () => {
+  // ─── Инициализация и глобальные обработчики ─────────────────────────
+
+  addButton.addEventListener('click', function () {
     if (open) closePopover();
     else openPopover();
   });
 
   if (resetAllButton) resetAllButton.addEventListener('click', resetMercenaries);
-
   if (backdrop) backdrop.addEventListener('click', closePopover);
 
-  document.addEventListener('keydown', (event) => {
+  document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape' && open) closePopover();
   });
 
-  window.addEventListener('resize', () => {
+  window.addEventListener('resize', function () {
     if (open) positionPopover();
   });
 
+  // Сохраняем предыдущий обработчик смены языка и навешиваем свой
   const previousLangChange = window.__onLangChange;
-
   window.__onLangChange = function () {
     if (typeof previousLangChange === 'function') previousLangChange();
     renderSelected();
-
     if (open) {
-      const savedQuery = searchQuery;
       popover.innerHTML = buildPopover();
-      searchQuery = savedQuery;
       wirePopover();
       positionPopover();
     }
@@ -454,10 +561,11 @@ const mercenaryPicker = (() => {
   loadSelection();
   renderSelected();
 
+  // ─── Публичный API ──────────────────────────────────────────────────
   return {
     add: addMercenary,
     remove: removeMercenary,
     reset: resetMercenaries,
-    getSelected: () => [...selected]
+    getSelected: function () { return Array.from(selected); }
   };
 })();

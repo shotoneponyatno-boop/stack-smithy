@@ -428,5 +428,33 @@ window.MONSTER_TROOPS_DATA = [
     strength: 99200,
     health: 297600,
     tags: ["flying", "guardsmen", "shadow"]
+  },
+  {
+    name: "Ogre Shaman",
+    tier: 3,
+    strength: 3200,
+    health: 9600,
+    tags: ["melee", "barbarian"]
+  },
+  {
+    name: "Vampire",
+    tier: 4,
+    strength: 9900,
+    health: 29700,
+    tags: ["flying", "beast", "cursed"]
+  },
+  {
+    name: "Storm Crow",
+    tier: 4,
+    strength: 13000,
+    health: 39000,
+    tags: ["flying", "beast", "barbarian"]
+  },
+  {
+    name: "Cerberus",
+    tier: 4,
+    strength: 17000,
+    health: 51000,
+    tags: ["melee", "beast", "demon"]
   }
 ];

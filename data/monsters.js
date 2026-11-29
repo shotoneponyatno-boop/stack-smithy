@@ -55,7 +55,98 @@ window.MONSTER_CATEGORIES_DATA = {
       ]
     }
   ],
-  rare: [],
+  rare: [
+    {
+      name: "Undead Squad",
+      level: 1,
+      troops: [
+        { troop: "Deathhound Rider", quantity: 2, level: 2, strengthAgainst: { ranged: 40 } },
+        { troop: "Banshee", quantity: 16, level: 1, strengthAgainst: { melee: 45 } },
+        { troop: "Ghoul", quantity: 56, level: 0, strengthAgainst: { mounted: 10 } }
+      ]
+    },
+    {
+      name: "Elf Squad",
+      level: 2,
+      troops: [
+        { troop: "Centaur", quantity: 3, level: 3, strengthAgainst: { ranged: 50, engineers: 20 } },
+        { troop: "Elven Archer", quantity: 7, level: 1, strengthAgainst: { melee: 35 } },
+        { troop: "Dwarf", quantity: 14, level: 0, strengthAgainst: { mounted: 10 } }
+      ]
+    },
+    {
+      name: "Cursed Squad",
+      level: 3,
+      troops: [
+        { troop: "Death Rider", quantity: 2, level: 3, strengthAgainst: { ranged: 50 } },
+        { troop: "Witch Doctor", quantity: 25, level: 1, strengthAgainst: { melee: 25 } },
+        { troop: "Skeleton", quantity: 23, level: 0, strengthAgainst: { mounted: 15 } }
+      ]
+    },
+    {
+      name: "Barbarian Squad",
+      level: 4,
+      troops: [
+        { troop: "Ogre Shaman", quantity: 4, level: 3, strengthAgainst: { mounted: 60 } },
+        { troop: "Wolf Rider", quantity: 39, level: 1, strengthAgainst: { ranged: 60, engineers: 40 } },
+        { troop: "Goblin", quantity: 70, level: 0, strengthAgainst: { mounted: 10 } }
+      ]
+    },
+    {
+      name: "Inferno Squad",
+      level: 5,
+      troops: [
+        { troop: "Overseer", quantity: 3, level: 3, strengthAgainst: { melee: 70 } },
+        { troop: "Magog", quantity: 180, level: 1, strengthAgainst: { melee: 30 } },
+        { troop: "Fiend", quantity: 110, level: 0, strengthAgainst: { mounted: 15 } }
+      ]
+    },
+    {
+      name: "Undead Squad",
+      level: 6,
+      troops: [
+        { troop: "Dark Rider", quantity: 5, level: 4, strengthAgainst: { ranged: 50 } },
+        { troop: "Deathhound Rider", quantity: 13, level: 2, strengthAgainst: { ranged: 40 } },
+        { troop: "Banshee", quantity: 48, level: 1, strengthAgainst: { melee: 45 } }
+      ]
+    },
+    {
+      name: "Elf Squad",
+      level: 7,
+      troops: [
+        { troop: "Pegasus Rider", quantity: 4, level: 4, strengthAgainst: { melee: 60, dragons: 50 } },
+        { troop: "Druid", quantity: 25, level: 2, strengthAgainst: { melee: 25 } },
+        { troop: "Elven Archer", quantity: 220, level: 1, strengthAgainst: { melee: 35 } }
+      ]
+    },
+    {
+      name: "Cursed Squad",
+      level: 8,
+      troops: [
+        { troop: "Vampire", quantity: 5, level: 4, strengthAgainst: { melee: 60, elemental: 40 } },
+        { troop: "Werewolf", quantity: 97, level: 2, strengthAgainst: { mounted: 45 } },
+        { troop: "Witch Doctor", quantity: 230, level: 1, strengthAgainst: { melee: 25 } }
+      ]
+    },
+    {
+      name: "Barbarian Squad",
+      level: 9,
+      troops: [
+        { troop: "Storm Crow", quantity: 6, level: 4, strengthAgainst: { melee: 55, elemental: 45 } },
+        { troop: "Axe Thrower", quantity: 150, level: 2, strengthAgainst: { melee: 45, flying: 50 } },
+        { troop: "Wolf Rider", quantity: 360, level: 1, strengthAgainst: { ranged: 60, engineers: 40 } }
+      ]
+    },
+    {
+      name: "Inferno Squad",
+      level: 10,
+      troops: [
+        { troop: "Cerberus", quantity: 7, level: 4, strengthAgainst: { ranged: 65, elemental: 50 } },
+        { troop: "Horned Demon", quantity: 120, level: 2, strengthAgainst: { mounted: 40 } },
+        { troop: "Magog", quantity: 1700, level: 1, strengthAgainst: { melee: 30 } }
+      ]
+    },
+  ],
   common: [
     {
       name: "Undead Squad",
@@ -407,6 +498,126 @@ window.MONSTER_CATEGORIES_DATA = {
         { troop: "Goblin", quantity: 110000, level: 0, strengthAgainst: { mounted: 10 } }
       ]
     },
+    {
+      name: "Barbarian Squad",
+      level: 23,
+      troops: [
+        { troop: "Axe Thrower", quantity: 33000, level: 2, strengthAgainst: { melee: 45, flying: 50 } },
+        { troop: "Wolf Rider", quantity: 34000, level: 1, strengthAgainst: { ranged: 60, engineers: 40 } }
+      ]
+    },
+	{
+      name: "Inferno Squad",
+      level: 23,
+      troops: [
+        { troop: "Firehorse Rider", quantity: 3100, level: 3, strengthAgainst: { ranged: 50 } },
+        { troop: "Magog", quantity: 110000, level: 1, strengthAgainst: { melee: 30 } }
+      ]
+    },
+	{
+      name: "Undead Squad",
+      level: 23,
+      troops: [
+        { troop: "Deathhound Rider", quantity: 8100, level: 2, strengthAgainst: { ranged: 40 } },
+        { troop: "Ghoul", quantity: 140000, level: 0, strengthAgainst: { mounted: 10 } }
+      ]
+    },
+	{
+      name: "Elf Squad",
+      level: 23,
+      troops: [
+        { troop: "Centaur", quantity: 3800, level: 3, strengthAgainst: { ranged: 50, engineers: 20 } },
+        { troop: "Elven Archer", quantity: 42000, level: 1, strengthAgainst: { melee: 35 } }
+      ]
+    },
+	{
+      name: "Cursed Squad",
+      level: 23,
+      troops: [
+        { troop: "Werewolf", quantity: 30000, level: 2, strengthAgainst: { mounted: 45 } },
+        { troop: "Jaguar Rider", quantity: 17000, level: 2, strengthAgainst: { ranged: 30 } }
+      ]
+    },
+	{
+      name: "Cursed Squad",
+      level: 24,
+      troops: [
+        { troop: "Death Rider", quantity: 5300, level: 3, strengthAgainst: { ranged: 50 } },
+        { troop: "Skeleton", quantity: 130000, level: 0, strengthAgainst: { mounted: 15 } }
+      ]
+    },
+	{
+      name: "Elf Squad",
+      level: 24,
+      troops: [
+        { troop: "Centaur", quantity: 6000, level: 3, strengthAgainst: { ranged: 50, engineers: 20 } },
+        { troop: "Dwarf", quantity: 240000, level: 0, strengthAgainst: { mounted: 10 } }
+      ]
+    },
+	{
+      name: "Undead Squad",
+      level: 24,
+      troops: [
+		{ troop: "Necromanser", quantity: 14000, level: 2, strengthAgainst: { melee: 50 } },
+        { troop: "Deathhound Rider", quantity: 9200, level: 2, strengthAgainst: { ranged: 40 } }
+      ]
+    },
+	{
+      name: "Inferno Squad",
+      level: 24,
+      troops: [
+        { troop: "Firehorse Rider", quantity: 5000, level: 3, strengthAgainst: { ranged: 50 } },
+        { troop: "Fiend", quantity: 310000, level: 0, strengthAgainst: { mounted: 15 } }
+      ]
+    },
+	{
+      name: "Barbarian Squad",
+      level: 24,
+      troops: [
+        { troop: "Ogre Shaman", quantity: 5800, level: 3, strengthAgainst: { mounted: 60 } },
+        { troop: "Goblin", quantity: 290000, level: 0, strengthAgainst: { mounted: 10 } }
+      ]
+    },
+	{
+      name: "Barbarian Squad",
+      level: 25,
+      troops: [
+        { troop: "Ogre Shaman", quantity: 9200, level: 3, strengthAgainst: { mounted: 60 } },
+        { troop: "Axe Thrower", quantity: 35000, level: 2, strengthAgainst: { melee: 45, flying: 50 } }
+      ]
+    },
+	{
+      name: "Inferno Squad",
+      level: 25,
+      troops: [
+        { troop: "Overseer", quantity: 5000, level: 3, strengthAgainst: { melee: 70 } },
+        { troop: "Magog", quantity: 110000, level: 1, strengthAgainst: { melee: 30 } }
+      ]
+    },
+	{
+      name: "Undead Squad",
+      level: 25,
+      troops: [
+		{ troop: "Headsman", quantity: 9700, level: 3, strengthAgainst: { mounted: 45 } },
+        { troop: "Banshee", quantity: 96000, level: 1, strengthAgainst: { melee: 45 } }
+      ]
+    },
+	{
+      name: "Elf Squad",
+      level: 25,
+      troops: [
+        { troop: "Centaur", quantity: 9400, level: 3, strengthAgainst: { ranged: 50, engineers: 20 } },
+        { troop: "Elven Archer", quantity: 110000, level: 1, strengthAgainst: { melee: 35 } }
+      ]
+    },
+	{
+      name: "Cursed Squad",
+      level: 25,
+      troops: [
+        { troop: "Death Rider", quantity: 8400, level: 3, strengthAgainst: { ranged: 50 } },
+        { troop: "Witch Doctor", quantity: 77000, level: 1, strengthAgainst: { melee: 25 } }
+      ]
+    },
   ],
   citadel: [
     {
@@ -666,15 +877,24 @@ window.MONSTER_CATEGORIES_DATA = {
     }
   ],
   ancients: [
-    // {
-    //   name: "Ancients",
-    //   level: 14,
-    //   troops: [
-    //     { troop: "Deathhound Rider", quantity: 530, level: 2, strengthAgainst: { ranged: 40 } },
-    //     { troop: "Banshee", quantity: 5900, level: 1, strengthAgainst: { melee: 45 } },
-    //     { troop: "Ghoul", quantity: 21000, level: 0, strengthAgainst: { mounted: 10 } },
-    //   ]
-    // },
+    {
+      name: "Ancients",
+      level: 9,
+      troops: [
+        { troop: "Deathhound Rider", quantity: 70, level: 2, strengthAgainst: { ranged: 40 } },
+        { troop: "Banshee", quantity: 770, level: 1, strengthAgainst: { melee: 45 } },
+        { troop: "Ghoul", quantity: 2700, level: 0, strengthAgainst: { mounted: 10 } },
+      ]
+    },
+    {
+      name: "Ancients",
+      level: 14,
+      troops: [
+        { troop: "Deathhound Rider", quantity: 530, level: 2, strengthAgainst: { ranged: 40 } },
+        { troop: "Banshee", quantity: 5900, level: 1, strengthAgainst: { melee: 45 } },
+        { troop: "Ghoul", quantity: 21000, level: 0, strengthAgainst: { mounted: 10 } },
+      ]
+    },
     {
       name: "Ancients",
       level: 18,
@@ -697,6 +917,21 @@ window.MONSTER_CATEGORIES_DATA = {
         { troop: "Headsman", quantity: 980, level: 3, strengthAgainst: { mounted: 45 } },
         { troop: "Necromanser", quantity: 3100, level: 2, strengthAgainst: { melee: 50 } },
         { troop: "Necromanser", quantity: 3100, level: 2, strengthAgainst: { melee: 50 } }
+      ]
+    },
+    {
+      name: "Ancients",
+      level: 20,
+      troops: [
+        { troop: "Bone Golem", quantity: 40, level: 6, strengthAgainst: { dragons: 40 } },
+        { troop: "Bone Golem", quantity: 40, level: 6, strengthAgainst: { dragons: 40 } },
+        { troop: "Bone Golem", quantity: 40, level: 6, strengthAgainst: { dragons: 40 } },
+        { troop: "Dark Rider", quantity: 440, level: 4, strengthAgainst: { ranged: 50 } },
+        { troop: "Dark Rider", quantity: 440, level: 4, strengthAgainst: { ranged: 50 } },
+        { troop: "Dark Rider", quantity: 440, level: 4, strengthAgainst: { ranged: 50 } },
+        { troop: "Necromanser", quantity: 3600, level: 2, strengthAgainst: { melee: 50 } },
+        { troop: "Necromanser", quantity: 3600, level: 2, strengthAgainst: { melee: 50 } },
+        { troop: "Necromanser", quantity: 3600, level: 2, strengthAgainst: { melee: 50 } },
       ]
     },
     {

@@ -1,6 +1,8 @@
 const finalCalculations = (() => {
   'use strict';
 
+  const HEALTH_GAP_PERCENT = 0.01;
+
   const section = document.querySelector('.final-calculations');
   const modeEl = document.getElementById('finalCalculationsMode');
   const rowsEl = document.getElementById('finalCalculationRows');
@@ -311,6 +313,30 @@ const finalCalculations = (() => {
     return Number.isFinite(cost) && cost > 0 ? cost : 1;
   }
 
+  function hasUnitType(unit, type) {
+    if (!unit) return false;
+    if (unit.category === type) return true;
+    return Array.isArray(unit.tags) && unit.tags.includes(type);
+  }
+
+  function isMountedRow(row) {
+    return Boolean(row && hasUnitType(row.unit, 'mounted'));
+  }
+
+  function isRangedRow(row) {
+    return Boolean(row && hasUnitType(row.unit, 'ranged'));
+  }
+
+  function tierKey(row) {
+    return `${row.category}|${row.unit && row.unit.tier}`;
+  }
+
+  function countBelowHealth(health, healthPerUnit) {
+    const hp = Number(healthPerUnit);
+    if (!(hp > 0) || !Number.isFinite(health)) return Infinity;
+    return Math.max(0, Math.ceil(Number(health) / hp - 1e-9) - 1);
+  }
+
   function makeEntry(unit, selection, category, cost) {
     return { unit, selection, category, cost: unitCost(cost) };
   }
@@ -471,6 +497,72 @@ const finalCalculations = (() => {
     return entry;
   }
 
+  function adjustHealthGap(rows, limits) {
+    const active = rows
+      .filter((row) => row.count > 0 && row.totalHealth > 0 && row.healthPerUnit > 0)
+      .sort((a, b) => (b.damagePerUnit - a.damagePerUnit) ||
+        (b.totalDamage - a.totalDamage));
+    if (active.length < 2) return rows;
+
+    const usage = { leadership: 0, authority: 0, dominance: 0 };
+    rows.forEach((row) => { usage[row.category] += row.spent; });
+    const free = { leadership: 0, authority: 0, dominance: 0 };
+    categoryOrder.forEach((category) => {
+      const limit = limits[category];
+      free[category] = Number.isSafeInteger(limit) && limit > 0
+        ? Math.max(0, limit - usage[category]) : 0;
+    });
+
+    const gapPercent = Math.max(0, Number(HEALTH_GAP_PERCENT) || 0) / 100;
+
+    for (let index = 0; index < active.length - 1; index += 1) {
+      const strong = active[index];
+      const weak = active[index + 1];
+      const strongHealth = strong.totalHealth;
+      const gap = strongHealth * gapPercent;
+      const above = weak.totalHealth - strongHealth;
+
+      if (above >= gap - 1e-9) continue;
+      if (above < -gap - 1e-9) continue;
+
+      const targetHealth = strongHealth + gap;
+      let need = Math.ceil((targetHealth - weak.totalHealth) / weak.healthPerUnit);
+      if (!(need > 0)) continue;
+
+      let add = Math.min(need,
+        Math.floor((free[weak.category] || 0) / weak.cost));
+
+      if (add < need && strong.category === weak.category && strong.count > 1) {
+        const deficitCost = (need - add) * weak.cost;
+        const remove = Math.min(strong.count - 1,
+          Math.ceil(deficitCost / strong.cost));
+        if (remove > 0) {
+          strong.count -= remove;
+          free[weak.category] += remove * strong.cost;
+          refreshRow(strong);
+
+          const nextStrongHealth = strong.totalHealth;
+          const nextGap = nextStrongHealth * gapPercent;
+          const nextTarget = nextStrongHealth + nextGap;
+          need = Math.ceil((nextTarget - weak.totalHealth) / weak.healthPerUnit);
+          if (need > 0) {
+            add = Math.min(need, Math.floor(free[weak.category] / weak.cost));
+          } else {
+            add = 0;
+          }
+        }
+      }
+
+      if (add <= 0) continue;
+
+      weak.count += add;
+      free[weak.category] -= add * weak.cost;
+      refreshRow(weak);
+    }
+
+    return rows;
+  }
+
   function balanceHealth(rows, limits) {
     let ceiling = Infinity;
 
@@ -519,6 +611,53 @@ const finalCalculations = (() => {
       free[candidate.category] -= candidate.cost;
       refreshRow(candidate);
     }
+
+    return rows;
+  }
+
+  function enforceMountedOrder(rows) {
+    const rangedByTier = new Map();
+
+    rows.forEach((row) => {
+      if (!isRangedRow(row) || row.count <= 0 || row.totalHealth <= 0) return;
+      const key = tierKey(row);
+      let group = rangedByTier.get(key);
+      if (!group) {
+        group = [];
+        rangedByTier.set(key, group);
+      }
+      group.push(row);
+    });
+
+    if (!rangedByTier.size) return rows;
+
+    rows.forEach((row) => {
+      if (!isMountedRow(row) || row.count <= 0 || row.totalHealth <= 0) return;
+      const group = rangedByTier.get(tierKey(row));
+      if (!group || !group.length) return;
+
+      let weakest = null;
+      let strongest = null;
+      group.forEach((ranged) => {
+        if (!weakest || ranged.totalHealth < weakest.totalHealth) weakest = ranged;
+        if (!strongest || ranged.totalHealth > strongest.totalHealth) strongest = ranged;
+      });
+
+      if (!weakest || row.totalHealth < weakest.totalHealth - 1e-9) return;
+
+      const maxCount = countBelowHealth(weakest.totalHealth, row.healthPerUnit);
+      if (!Number.isFinite(maxCount) || maxCount >= row.count) return;
+
+      const freed = (row.count - maxCount) * row.cost;
+      row.count = maxCount;
+      refreshRow(row);
+
+      const add = Math.floor(freed / strongest.cost);
+      if (add > 0) {
+        strongest.count += add;
+        refreshRow(strongest);
+      }
+    });
 
     return rows;
   }
@@ -583,6 +722,8 @@ const finalCalculations = (() => {
       rows.push(...allocated.slice().sort(compareDamage));
     });
     balanceHealth(rows, limits);
+    adjustHealthGap(rows, limits);
+    enforceMountedOrder(rows);
     return rows;
   }
 
