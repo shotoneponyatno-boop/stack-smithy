@@ -637,10 +637,8 @@ const finalCalculations = (() => {
       if (!group || !group.length) return;
 
       let weakest = null;
-      let strongest = null;
       group.forEach((ranged) => {
         if (!weakest || ranged.totalHealth < weakest.totalHealth) weakest = ranged;
-        if (!strongest || ranged.totalHealth > strongest.totalHealth) strongest = ranged;
       });
 
       if (!weakest || row.totalHealth < weakest.totalHealth - 1e-9) return;
@@ -648,15 +646,8 @@ const finalCalculations = (() => {
       const maxCount = countBelowHealth(weakest.totalHealth, row.healthPerUnit);
       if (!Number.isFinite(maxCount) || maxCount >= row.count) return;
 
-      const freed = (row.count - maxCount) * row.cost;
       row.count = maxCount;
       refreshRow(row);
-
-      const add = Math.floor(freed / strongest.cost);
-      if (add > 0) {
-        strongest.count += add;
-        refreshRow(strongest);
-      }
     });
 
     return rows;
