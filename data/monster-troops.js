@@ -456,5 +456,40 @@ window.MONSTER_TROOPS_DATA = [
     strength: 17000,
     health: 51000,
     tags: ["melee", "beast", "demon"]
-  }
+  },
+  {
+    name: "Jörmungandr",
+    tier: 6,
+    strength: 100000,
+    health: 300000,
+    tags: ["melee", "ragnarök"]
+  },
+  {
+    name: "Fenrir",
+    tier: 6,
+    strength: 100000,
+    health: 300000,
+    tags: ["melee", "ragnarök"]
+  },
+  {
+    name: "Dark Elf",
+    tier: 3,
+    strength: 70000,
+    health: 210000,
+    tags: ["flying", "ragnarök"]
+  },
+  {
+    name: "Valkyrie",
+    tier: 6,
+    strength: 57000,
+    health: 171000,
+    tags: ["mounted", "ragnarök"]
+  },
+  {
+    name: "Draug Mage",
+    tier: 2,
+    strength: 720,
+    health: 2160,
+    tags: ["ranged", "ragnarök"]
+  },
 ];

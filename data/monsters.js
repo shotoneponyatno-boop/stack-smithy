@@ -1,6 +1,38 @@
 window.MONSTER_CATEGORIES_DATA = {
   event: [
     {
+      name: "Ragnarök Jörmungandr",
+      level: 50,
+      troops: [
+        { troop: "Dark Elf", quantity: -1, level: 3, strengthAgainst: { melee: 80 }, tags: ["epicMonsters"] },
+        { troop: "Valkyrie", quantity: -1, level: 6, strengthAgainst: { ranged: 60 }, tags: ["epicMonsters"] },
+        { troop: "Jörmungandr", quantity: -1, level: 6, strengthAgainst: { mounted: 45 }, tags: ["epicMonsters"] },
+        { troop: "Draug Mage", quantity: -1, level: 2, strengthAgainst: { flying: 50 }, tags: ["epicMonsters"] },
+        { troop: "Dark Elf", quantity: -1, level: 3, strengthAgainst: { melee: 80 }, tags: ["epicMonsters"] },
+        { troop: "Valkyrie", quantity: -1, level: 6, strengthAgainst: { ranged: 60 }, tags: ["epicMonsters"] },
+        { troop: "Jörmungandr", quantity: -1, level: 6, strengthAgainst: { mounted: 45 }, tags: ["epicMonsters"] },
+        { troop: "Draug Mage", quantity: -1, level: 2, strengthAgainst: { flying: 50 }, tags: ["epicMonsters"] },
+        { troop: "Dark Elf", quantity: -1, level: 3, strengthAgainst: { melee: 80 }, tags: ["epicMonsters"] },
+        { troop: "Valkyrie", quantity: -1, level: 6, strengthAgainst: { ranged: 60 }, tags: ["epicMonsters"] },
+        { troop: "Jörmungandr", quantity: -1, level: 6, strengthAgainst: { mounted: 45 }, tags: ["epicMonsters"] },
+        { troop: "Draug Mage", quantity: -1, level: 2, strengthAgainst: { flying: 50 }, tags: ["epicMonsters"] },
+        { troop: "Dark Elf", quantity: -1, level: 3, strengthAgainst: { melee: 80 }, tags: ["epicMonsters"] },
+        { troop: "Valkyrie", quantity: -1, level: 6, strengthAgainst: { ranged: 60 }, tags: ["epicMonsters"] },
+        { troop: "Jörmungandr", quantity: -1, level: 6, strengthAgainst: { mounted: 45 }, tags: ["epicMonsters"] },
+        { troop: "Draug Mage", quantity: -1, level: 2, strengthAgainst: { flying: 50 }, tags: ["epicMonsters"] }
+      ]
+    },
+    {
+      name: "Ragnarök Fenrir",
+      level: 50,
+      troops: [
+        { troop: "Dark Elf", quantity: -1, level: 3, strengthAgainst: { melee: 80 }, tags: ["epicMonsters"] },
+        { troop: "Valkyrie", quantity: -1, level: 6, strengthAgainst: { ranged: 60 }, tags: ["epicMonsters"] },
+        { troop: "Fenrir", quantity: -1, level: 6, strengthAgainst: { mounted: 45 }, tags: ["epicMonsters"] },
+        { troop: "Draug Mage", quantity: -1, level: 2, strengthAgainst: { flying: 50 }, tags: ["epicMonsters"] }
+      ]
+    },
+    {
       name: "Armagedon",
       level: 50,
       troops: [
