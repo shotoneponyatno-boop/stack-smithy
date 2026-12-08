@@ -313,7 +313,7 @@ const finalCalculations = (() => {
     return Number.isFinite(cost) && cost > 0 ? cost : 1;
   }
 
-  const TIER_TYPE_ORDER = ['melee', 'ranged', 'mounted'];
+  const TIER_TYPE_ORDER = ['melee', 'ranged', 'mounted', 'flying'];
 
   function unitHealthPriority(row) {
     if (!row || row.category !== 'leadership') return -1;
