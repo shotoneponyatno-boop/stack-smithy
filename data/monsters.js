@@ -1028,6 +1028,57 @@ window.MONSTER_CATEGORIES_DATA = {
     },
     {
       name: "Ancients",
+      level: 25,
+      troops: [
+        { troop: "Bone Golem", quantity: 190, level: 6, strengthAgainst: { dragons: 40 } },
+        { troop: "Bone Golem", quantity: 190, level: 6, strengthAgainst: { dragons: 40 } },
+        { troop: "Bone Golem", quantity: 190, level: 6, strengthAgainst: { dragons: 40 } },
+        { troop: "Dark Rider", quantity: 2300, level: 4, strengthAgainst: { ranged: 50 } },
+        { troop: "Dark Rider", quantity: 2300, level: 4, strengthAgainst: { ranged: 50 } },
+        { troop: "Dark Rider", quantity: 2300, level: 4, strengthAgainst: { ranged: 50 } },
+        { troop: "Necromanser", quantity: 19000, level: 2, strengthAgainst: { melee: 50 } },
+        { troop: "Necromanser", quantity: 19000, level: 2, strengthAgainst: { melee: 50 } },
+        { troop: "Necromanser", quantity: 19000, level: 2, strengthAgainst: { melee: 50 } },
+      ]
+    },
+    {
+      name: "Ancients",
+      level: 26,
+      troops: [
+        { troop: "Bone Golem", quantity: 260, level: 6, strengthAgainst: { dragons: 40 } },
+        { troop: "Bone Golem", quantity: 260, level: 6, strengthAgainst: { dragons: 40 } },
+        { troop: "Bone Golem", quantity: 260, level: 6, strengthAgainst: { dragons: 40 } },
+        { troop: "Bone Golem", quantity: 260, level: 6, strengthAgainst: { dragons: 40 } },
+        { troop: "Dark Rider", quantity: 3100, level: 4, strengthAgainst: { ranged: 50 } },
+        { troop: "Dark Rider", quantity: 3100, level: 4, strengthAgainst: { ranged: 50 } },
+        { troop: "Dark Rider", quantity: 3100, level: 4, strengthAgainst: { ranged: 50 } },
+        { troop: "Dark Rider", quantity: 3100, level: 4, strengthAgainst: { ranged: 50 } },
+        { troop: "Necromanser", quantity: 25000, level: 2, strengthAgainst: { melee: 50 } },
+        { troop: "Necromanser", quantity: 25000, level: 2, strengthAgainst: { melee: 50 } },
+        { troop: "Necromanser", quantity: 25000, level: 2, strengthAgainst: { melee: 50 } },
+        { troop: "Necromanser", quantity: 25000, level: 2, strengthAgainst: { melee: 50 } },
+      ]
+    },
+    {
+      name: "Ancients",
+      level: 27,
+      troops: [
+        { troop: "Bone Golem", quantity: 350, level: 6, strengthAgainst: { dragons: 40 } },
+        { troop: "Bone Golem", quantity: 350, level: 6, strengthAgainst: { dragons: 40 } },
+        { troop: "Bone Golem", quantity: 350, level: 6, strengthAgainst: { dragons: 40 } },
+        { troop: "Bone Golem", quantity: 350, level: 6, strengthAgainst: { dragons: 40 } },
+        { troop: "Dark Rider", quantity: 4200, level: 4, strengthAgainst: { ranged: 50 } },
+        { troop: "Dark Rider", quantity: 4200, level: 4, strengthAgainst: { ranged: 50 } },
+        { troop: "Dark Rider", quantity: 4200, level: 4, strengthAgainst: { ranged: 50 } },
+        { troop: "Dark Rider", quantity: 4200, level: 4, strengthAgainst: { ranged: 50 } },
+        { troop: "Necromanser", quantity: 34000, level: 2, strengthAgainst: { melee: 50 } },
+        { troop: "Necromanser", quantity: 34000, level: 2, strengthAgainst: { melee: 50 } },
+        { troop: "Necromanser", quantity: 34000, level: 2, strengthAgainst: { melee: 50 } },
+        { troop: "Necromanser", quantity: 34000, level: 2, strengthAgainst: { melee: 50 } },
+      ]
+    },
+    {
+      name: "Ancients",
       level: 29,
       troops: [
         { troop: "Bone Golem", quantity: 610, level: 6, strengthAgainst: { dragons: 40 } },
@@ -1042,6 +1093,50 @@ window.MONSTER_CATEGORIES_DATA = {
         { troop: "Necromanser", quantity: 59000, level: 2, strengthAgainst: { melee: 50 } },
         { troop: "Necromanser", quantity: 59000, level: 2, strengthAgainst: { melee: 50 } },
         { troop: "Necromanser", quantity: 59000, level: 2, strengthAgainst: { melee: 50 } }
+      ]
+    },
+    {
+      name: "Ancients",
+      level: 30,
+      troops: [
+        { troop: "Revenant Skirmisher", quantity: 270, level: 8, strengthAgainst: { mounted: 70 } },
+        { troop: "Revenant Skirmisher", quantity: 270, level: 8, strengthAgainst: { mounted: 70 } },
+        { troop: "Revenant Skirmisher", quantity: 270, level: 8, strengthAgainst: { mounted: 70 } },
+        { troop: "Revenant Skirmisher", quantity: 270, level: 8, strengthAgainst: { mounted: 70 } },
+        { troop: "Overlord", quantity: 200, level: 7, strengthAgainst: { melee: 60, beasts: 50 } },
+        { troop: "Overlord", quantity: 200, level: 7, strengthAgainst: { melee: 60, beasts: 50 } },
+        { troop: "Overlord", quantity: 200, level: 7, strengthAgainst: { melee: 60, beasts: 50 } },
+        { troop: "Overlord", quantity: 200, level: 7, strengthAgainst: { melee: 60, beasts: 50 } },
+        { troop: "Death Chariot", quantity: 720, level: 6, strengthAgainst: { ranged: 60 } },
+        { troop: "Death Chariot", quantity: 720, level: 6, strengthAgainst: { ranged: 60 } },
+        { troop: "Death Chariot", quantity: 720, level: 6, strengthAgainst: { ranged: 60 } },
+        { troop: "Death Chariot", quantity: 720, level: 6, strengthAgainst: { ranged: 60 } },
+        { troop: "Gargoyle", quantity: 2200, level: 5, strengthAgainst: { mounted: 70, elemental: 45 } },
+        { troop: "Gargoyle", quantity: 2200, level: 5, strengthAgainst: { mounted: 70, elemental: 45 } },
+        { troop: "Gargoyle", quantity: 2200, level: 5, strengthAgainst: { mounted: 70, elemental: 45 } },
+        { troop: "Gargoyle", quantity: 2200, level: 5, strengthAgainst: { mounted: 70, elemental: 45 } }
+      ]
+    },
+    {
+      name: "Ancients",
+      level: 31,
+      troops: [
+        { troop: "Revenant Skirmisher", quantity: 340, level: 8, strengthAgainst: { mounted: 70 } },
+        { troop: "Revenant Skirmisher", quantity: 340, level: 8, strengthAgainst: { mounted: 70 } },
+        { troop: "Revenant Skirmisher", quantity: 340, level: 8, strengthAgainst: { mounted: 70 } },
+        { troop: "Revenant Skirmisher", quantity: 340, level: 8, strengthAgainst: { mounted: 70 } },
+        { troop: "Overlord", quantity: 260, level: 7, strengthAgainst: { melee: 60, beasts: 50 } },
+        { troop: "Overlord", quantity: 260, level: 7, strengthAgainst: { melee: 60, beasts: 50 } },
+        { troop: "Overlord", quantity: 260, level: 7, strengthAgainst: { melee: 60, beasts: 50 } },
+        { troop: "Overlord", quantity: 260, level: 7, strengthAgainst: { melee: 60, beasts: 50 } },
+        { troop: "Death Chariot", quantity: 900, level: 6, strengthAgainst: { ranged: 60 } },
+        { troop: "Death Chariot", quantity: 900, level: 6, strengthAgainst: { ranged: 60 } },
+        { troop: "Death Chariot", quantity: 900, level: 6, strengthAgainst: { ranged: 60 } },
+        { troop: "Death Chariot", quantity: 900, level: 6, strengthAgainst: { ranged: 60 } },
+        { troop: "Gargoyle", quantity: 2700, level: 5, strengthAgainst: { mounted: 70, elemental: 45 } },
+        { troop: "Gargoyle", quantity: 2700, level: 5, strengthAgainst: { mounted: 70, elemental: 45 } },
+        { troop: "Gargoyle", quantity: 2700, level: 5, strengthAgainst: { mounted: 70, elemental: 45 } },
+        { troop: "Gargoyle", quantity: 2700, level: 5, strengthAgainst: { mounted: 70, elemental: 45 } }
       ]
     }
   ],

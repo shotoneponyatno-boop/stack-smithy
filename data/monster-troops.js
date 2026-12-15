@@ -492,4 +492,25 @@ window.MONSTER_TROOPS_DATA = [
     health: 2160,
     tags: ["ranged", "ragnarök"]
   },
+  {
+    name: "Revenant Skirmisher",
+    tier: 8,
+    strength: 150000,
+    health: 450000,
+    tags: ["melee", "undead"]
+  },
+  {
+    name: "Overlord",
+    tier: 7,
+    strength: 200000,
+    health: 600000,
+    tags: ["ranged", "giant", "undead"]
+  },
+  {
+    name: "Gargoyle",
+    tier: 5,
+    strength: 19000,
+    health: 57000,
+    tags: ["flying", "beast", "undead"]
+  },
 ];

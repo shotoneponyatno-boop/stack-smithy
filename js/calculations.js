@@ -2,6 +2,7 @@ const finalCalculations = (() => {
   'use strict';
 
   const HEALTH_GAP_PERCENT = 0.01;
+  const ARCHER_RIDER_PERCENT_LIMIT = 10;
 
   const section = document.querySelector('.final-calculations');
   const modeEl = document.getElementById('finalCalculationsMode');
@@ -313,13 +314,6 @@ const finalCalculations = (() => {
     return Number.isFinite(cost) && cost > 0 ? cost : 1;
   }
 
-  const TIER_TYPE_ORDER = ['melee', 'ranged', 'mounted', 'flying'];
-
-  function unitHealthPriority(row) {
-    if (!row || row.category !== 'leadership') return -1;
-    return TIER_TYPE_ORDER.indexOf(row.unit && row.unit.category);
-  }
-
   function countBelowHealth(health, healthPerUnit) {
     const hp = Number(healthPerUnit);
     if (!(hp > 0) || !Number.isFinite(health)) return Infinity;
@@ -604,51 +598,25 @@ const finalCalculations = (() => {
     return rows;
   }
 
-  function enforceLeadershipHealthOrder(rows) {
-    const buckets = new Map();
-
-    rows.forEach((row) => {
-      if (row.count <= 0 || row.totalHealth <= 0) return;
-      const priority = unitHealthPriority(row);
-      if (priority < 0) return;
-      const tier = Number(row.unit && row.unit.tier);
-      if (!Number.isFinite(tier)) return;
-      const key = `${tier}|${priority}`;
-      let list = buckets.get(key);
-      if (!list) {
-        list = [];
-        buckets.set(key, list);
-      }
-      list.push(row);
-    });
-
-    const ordered = [];
-    buckets.forEach((list, key) => {
-      const [tier, priority] = key.split('|').map(Number);
-      ordered.push({ tier, priority, rows: list });
-    });
-    ordered.sort((a, b) => a.tier - b.tier || a.priority - b.priority);
-
+  function enforceLeadershipDamageOrder(rows) {
+    const ordered = rows
+      .filter((row) => row.category === 'leadership' &&
+        row.count > 0 && row.totalHealth > 0 && row.healthPerUnit > 0)
+      .sort((a, b) => a.totalDamage - b.totalDamage ||
+        a.damagePerUnit - b.damagePerUnit ||
+        (a.unit && a.unit.tier) - (b.unit && b.unit.tier) ||
+        a.name.localeCompare(b.name, I18N.lang));
     if (ordered.length < 2) return rows;
 
-    const sink = ordered[0].rows.reduce((min, row) =>
-      row.totalHealth < min.totalHealth ? row : min, ordered[0].rows[0]);
-
+    const sink = ordered[0];
     for (let index = 0; index < ordered.length - 1; index += 1) {
-      const higher = ordered[index].rows;
-      const lower = ordered[index + 1].rows;
-      const floor = higher.reduce((min, row) =>
-        Math.min(min, row.totalHealth), Infinity);
-      let freed = 0;
-
-      lower.forEach((row) => {
-        const maxCount = countBelowHealth(floor, row.healthPerUnit);
-        if (!Number.isFinite(maxCount) || maxCount >= row.count) return;
-        freed += (row.count - maxCount) * row.cost;
-        row.count = maxCount;
-        refreshRow(row);
-      });
-
+      const higher = ordered[index];
+      const lower = ordered[index + 1];
+      const maxCount = countBelowHealth(higher.totalHealth, lower.healthPerUnit);
+      if (!Number.isFinite(maxCount) || maxCount >= lower.count) continue;
+      const freed = (lower.count - maxCount) * lower.cost;
+      lower.count = maxCount;
+      refreshRow(lower);
       if (freed > 0) {
         const add = Math.floor(freed / sink.cost);
         if (add > 0) {
@@ -656,6 +624,57 @@ const finalCalculations = (() => {
           refreshRow(sink);
         }
       }
+    }
+
+    return rows;
+  }
+
+  function enforceArchersOverRiders(rows) {
+    const ordered = rows.filter((row) => row.category === 'leadership' &&
+      row.count > 0 && row.healthPerUnit > 0);
+
+    for (let pass = 0; pass < 12; pass += 1) {
+      ordered.sort((a, b) => b.totalHealth - a.totalHealth ||
+        (a.unit && a.unit.tier) - (b.unit && b.unit.tier) ||
+        a.name.localeCompare(b.name, I18N.lang));
+      let changed = false;
+
+      for (let index = 0; index < ordered.length - 1; index += 1) {
+        const first = ordered[index];
+        const second = ordered[index + 1];
+        if (!first.unit || !second.unit) continue;
+        if (first.unit.category !== 'mounted' ||
+            second.unit.category !== 'ranged') continue;
+
+        const firstPercent = Math.abs(Number(first.percent) || 0);
+        const secondPercent = Math.abs(Number(second.percent) || 0);
+        const percentBase = Math.max(firstPercent, secondPercent);
+        if (percentBase > 0 &&
+            Math.abs(secondPercent - firstPercent) / percentBase * 100 >
+              ARCHER_RIDER_PERCENT_LIMIT) {
+          continue;
+        }
+
+        let guard = 0;
+        while (guard++ < 100000 && second.totalHealth <= first.totalHealth &&
+          first.count > 1) {
+          first.count -= 1;
+          refreshRow(first);
+          let freed = first.cost;
+          let added = false;
+          while (freed >= second.cost) {
+            second.count += 1;
+            refreshRow(second);
+            freed -= second.cost;
+            added = true;
+            if (second.totalHealth > first.totalHealth) break;
+          }
+          if (!added) break;
+          changed = true;
+        }
+      }
+
+      if (!changed) break;
     }
 
     return rows;
@@ -722,7 +741,8 @@ const finalCalculations = (() => {
     });
     balanceHealth(rows, limits);
     adjustHealthGap(rows, limits);
-    enforceLeadershipHealthOrder(rows);
+    enforceLeadershipDamageOrder(rows);
+    enforceArchersOverRiders(rows);
     return rows;
   }
 
